@@ -10,6 +10,82 @@ const PhenomenonVisualSvg: React.FC<{ visualType: QuizQuestion['visualType'] }> 
   if (!visualType) return null;
 
   switch (visualType) {
+    case 'ruler-reading':
+      return (
+        <svg viewBox="0 0 320 120" className="w-full max-w-sm h-28 mx-auto rounded-xl bg-[#0B1220] border border-cyan-500/25">
+          <rect x="36" y="26" width="192" height="22" rx="4" fill="#2563EB" stroke="#22D3EE" strokeWidth="1.5" />
+          <line x1="228" y1="20" x2="228" y2="74" stroke="#F59E0B" strokeWidth="1.8" strokeDasharray="3,3" />
+          <rect x="26" y="64" width="268" height="36" rx="4" fill="#1E293B" stroke="#475569" />
+          {Array.from({ length: 21 }).map((_, i) => {
+            const x = 36 + i * 12;
+            const major = i % 5 === 0;
+            return (
+              <g key={i}>
+                <line x1={x} y1={64} x2={x} y2={major ? 80 : 73} stroke={major ? '#22D3EE' : '#94A3B8'} strokeWidth={major ? 1.5 : 1} />
+                {major && (
+                  <text x={x} y={93} fill="#E2E8F0" fontSize="9" textAnchor="middle" fontFamily="JetBrains Mono">
+                    {48 + i}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+          <text x="132" y="41" fill="#FFF" fontSize="9.5" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">
+            ĐCNN = 1 mm (Vạch đầu tại 48 mm)
+          </text>
+        </svg>
+      );
+    case 'vt-graph-accel':
+      return (
+        <svg viewBox="0 0 320 120" className="w-full max-w-sm h-28 mx-auto rounded-xl bg-[#0B1220] border border-cyan-500/25">
+          <line x1="58" y1="96" x2="275" y2="96" stroke="#64748B" strokeWidth="1.5" />
+          <line x1="58" y1="96" x2="58" y2="16" stroke="#64748B" strokeWidth="1.5" />
+          <line x1="58" y1="80" x2="238" y2="24" stroke="#10B981" strokeWidth="2.6" />
+          <circle cx="58" cy="80" r="4" fill="#22D3EE" />
+          <circle cx="238" cy="24" r="4" fill="#F59E0B" />
+          <line x1="238" y1="24" x2="238" y2="96" stroke="#475569" strokeDasharray="3,3" />
+          <line x1="58" y1="24" x2="238" y2="24" stroke="#475569" strokeDasharray="3,3" />
+          <text x="48" y="83" fill="#22D3EE" fontSize="9.5" textAnchor="end" fontFamily="JetBrains Mono">2</text>
+          <text x="48" y="28" fill="#F59E0B" fontSize="9.5" textAnchor="end" fontFamily="JetBrains Mono">10</text>
+          <text x="58" y="110" fill="#94A3B8" fontSize="9.5" textAnchor="middle" fontFamily="JetBrains Mono">0</text>
+          <text x="238" y="110" fill="#F59E0B" fontSize="9.5" textAnchor="middle" fontFamily="JetBrains Mono">4 s</text>
+          <text x="95" y="16" fill="#94A3B8" fontSize="9.5" fontFamily="JetBrains Mono">v (m/s)</text>
+        </svg>
+      );
+    case 'lever-moment':
+      return (
+        <svg viewBox="0 0 320 120" className="w-full max-w-sm h-28 mx-auto rounded-xl bg-[#0B1220] border border-cyan-500/25">
+          <polygon points="152,98 168,98 160,52" fill="#475569" />
+          <rect x="44" y="46" width="232" height="7" rx="3" fill="#1E293B" stroke="#22D3EE" strokeWidth="1.4" />
+          <circle cx="160" cy="49.5" r="4.5" fill="#10B981" />
+          <line x1="82" y1="53" x2="82" y2="75" stroke="#E2E8F0" />
+          <rect x="66" y="75" width="32" height="20" rx="4" fill="#2563EB" />
+          <text x="82" y="88" fill="#FFF" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">8 N</text>
+          <text x="121" y="40" fill="#60A5FA" fontSize="9" textAnchor="middle" fontFamily="JetBrains Mono">d₁=0,3m</text>
+          <line x1="254" y1="53" x2="254" y2="75" stroke="#E2E8F0" />
+          <rect x="238" y="75" width="32" height="20" rx="4" fill="#F59E0B" />
+          <text x="254" y="88" fill="#0F172A" fontSize="9" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">F₂=?</text>
+          <text x="207" y="40" fill="#FBBF24" fontSize="9" textAnchor="middle" fontFamily="JetBrains Mono">d₂=0,4m</text>
+        </svg>
+      );
+    case 'cart-collision':
+      return (
+        <svg viewBox="0 0 320 120" className="w-full max-w-sm h-28 mx-auto rounded-xl bg-[#0B1220] border border-cyan-500/25">
+          <line x1="20" y1="94" x2="300" y2="94" stroke="#475569" strokeWidth="2.5" />
+          <rect x="92" y="62" width="54" height="24" rx="4" fill="#2563EB" stroke="#93C5FD" />
+          <rect x="147" y="62" width="54" height="24" rx="4" fill="#F59E0B" stroke="#FDE68A" />
+          <circle cx="146.5" cy="74" r="4.5" fill="#EF4444" />
+          <circle cx="106" cy="90" r="4" fill="#E2E8F0" />
+          <circle cx="132" cy="90" r="4" fill="#E2E8F0" />
+          <circle cx="162" cy="90" r="4" fill="#E2E8F0" />
+          <circle cx="188" cy="90" r="4" fill="#E2E8F0" />
+          <line x1="146" y1="42" x2="232" y2="42" stroke="#10B981" strokeWidth="2.5" />
+          <polygon points="237,42 229,38 229,46" fill="#10B981" />
+          <text x="186" y="33" fill="#10B981" fontSize="9.5" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono">
+            Khóa dính nhau • v⃗&apos; chung
+          </text>
+        </svg>
+      );
     case 'newton-tube':
       return (
         <svg viewBox="0 0 320 120" className="w-full max-w-sm h-28 mx-auto rounded-xl bg-[#0B1220] border border-cyan-500/25">

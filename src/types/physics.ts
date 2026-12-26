@@ -62,10 +62,14 @@ export interface QuizQuestion {
   typeLabel: string;
   question: string;
   visualType?:
+    | 'ruler-reading'
+    | 'vt-graph-accel'
     | 'newton-tube'
     | 'projectile-dual'
     | 'force-parallelogram'
+    | 'lever-moment'
     | 'pendulum-energy'
+    | 'cart-collision'
     | 'circular-vectors'
     | 'hooke-spring'
     | 'fluid-pressure';

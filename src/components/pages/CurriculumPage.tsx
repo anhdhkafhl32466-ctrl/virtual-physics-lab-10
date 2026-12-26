@@ -9,6 +9,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { ALL_CHAPTERS } from '../../data/curriculum';
+import { CHAPTER_QUIZ_BANK } from '../../data/quizBank';
 import { SimulationId } from '../../types/physics';
 import { SimulationRenderer } from '../simulations/SimulationRenderer';
 import { MathFormula } from '../common/MathFormula';
@@ -44,6 +45,20 @@ export const CurriculumPage: React.FC<CurriculumPageProps> = ({
   }, [currentChapter, selectedLessonId]);
 
   const isCompleted = progress.completedLessons.includes(currentLesson.id);
+
+  const lessonPracticeQuestions = useMemo(() => {
+    const base = [...currentLesson.miniQuestions];
+    if (currentLesson.simulationId) {
+      const seen = new Set(base.map((q) => q.id));
+      for (const q of CHAPTER_QUIZ_BANK) {
+        if (q.simulationId === currentLesson.simulationId && !seen.has(q.id)) {
+          base.push(q);
+          seen.add(q.id);
+        }
+      }
+    }
+    return base;
+  }, [currentLesson]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -300,13 +315,15 @@ export const CurriculumPage: React.FC<CurriculumPageProps> = ({
           )}
 
           {/* SECTION D: THỬ THÁCH KIẾN THỨC */}
-          {currentLesson.miniQuestions.length > 0 && (
-            <section className="space-y-3">
-              <div className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-blue-600 dark:text-cyan-400 px-1">
-                <Award className="w-4 h-4" />
-                <span>D. THỬ THÁCH KIẾN THỨC VẬN DỤNG</span>
+          {lessonPracticeQuestions.length > 0 && (
+            <section key={currentLesson.id} className="space-y-3">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <div className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
+                  <Award className="w-4 h-4" />
+                  <span>D. THỬ THÁCH KIẾN THỨC VẬN DỤNG ({lessonPracticeQuestions.length} CÂU)</span>
+                </div>
               </div>
-              {currentLesson.miniQuestions.map((q, idx) => (
+              {lessonPracticeQuestions.map((q, idx) => (
                 <QuestionCard
                   key={q.id}
                   question={q}
