@@ -57,6 +57,8 @@ export interface QuizQuestion {
   id: string;
   chapterId: string;
   lessonId?: string;
+  lessonLabel?: string;
+  sectionGroup?: 'theory' | 'experiment' | 'calculation';
   simulationId: SimulationId;
   type: 'mcq' | 'numeric' | 'visual' | 'prediction' | 'application';
   typeLabel: string;

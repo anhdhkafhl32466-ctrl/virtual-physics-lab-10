@@ -3,14 +3,16 @@ import {
   ClipboardCheck,
   RotateCcw,
   Trophy,
-  Shuffle,
-  Layers,
-  Filter,
+  CheckCircle2,
+  BookOpen,
+  FlaskConical,
+  Calculator,
+  ArrowRight,
 } from 'lucide-react';
 import { ALL_CHAPTERS } from '../../data/curriculum';
-import { CHAPTER_QUIZ_BANK, QUIZ_CATEGORIES } from '../../data/quizBank';
+import { CHAPTER_QUIZ_BANK, QUIZ_SECTION_GROUPS } from '../../data/quizBank';
 import { QuestionCard } from '../common/QuestionCard';
-import { QuizQuestion, SimulationId } from '../../types/physics';
+import { SimulationId } from '../../types/physics';
 import { useLab } from '../../hooks/useProgress';
 
 interface QuizPageProps {
@@ -19,33 +21,20 @@ interface QuizPageProps {
 
 export const QuizPage: React.FC<QuizPageProps> = ({ onOpenSimulation }) => {
   const { progress, recordQuizScore } = useLab();
-  const [selectedType, setSelectedType] = useState<'all' | QuizQuestion['type']>('all');
-  const [selectedChapter, setSelectedChapter] = useState<string>('all');
-  const [isShuffled, setIsShuffled] = useState<boolean>(false);
+  const [selectedChapterId, setSelectedChapterId] = useState<string>('chuong-1');
   const [attemptKey, setAttemptKey] = useState<number>(0);
   const [results, setResults] = useState<Record<string, boolean>>({});
 
-  const scoreKey = `${selectedChapter}__${selectedType}`;
+  const activeChapter = useMemo(
+    () => ALL_CHAPTERS.find((c) => c.id === selectedChapterId) ?? ALL_CHAPTERS[0],
+    [selectedChapterId]
+  );
 
-  const questions = useMemo(() => {
-    const filtered = CHAPTER_QUIZ_BANK.filter((q) => {
-      const matchType = selectedType === 'all' || q.type === selectedType;
-      const matchChapter = selectedChapter === 'all' || q.chapterId === selectedChapter;
-      return matchType && matchChapter;
-    });
-
-    if (!isShuffled) return filtered;
-
-    // Deterministic shuffle per attemptKey so order stays stable while answering
-    const arr = [...filtered];
-    let seed = attemptKey + 17;
-    for (let i = arr.length - 1; i > 0; i--) {
-      seed = (seed * 16807) % 2147483647;
-      const j = seed % (i + 1);
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  }, [selectedType, selectedChapter, isShuffled, attemptKey]);
+  // Ordered 10 questions belonging strictly to the selected chapter
+  const chapterQuestions = useMemo(
+    () => CHAPTER_QUIZ_BANK.filter((q) => q.chapterId === activeChapter.id),
+    [activeChapter.id]
+  );
 
   const answeredCount = Object.keys(results).length;
   const correctCount = Object.values(results).filter(Boolean).length;
@@ -54,229 +43,296 @@ export const QuizPage: React.FC<QuizPageProps> = ({ onOpenSimulation }) => {
     setResults((prev) => {
       const next = { ...prev, [qId]: isCorrect };
       const newCorrect = Object.values(next).filter(Boolean).length;
-      if (Object.keys(next).length === questions.length && questions.length > 0) {
-        recordQuizScore(
-          selectedType === 'all' ? selectedChapter : scoreKey,
-          newCorrect,
-          questions.length
-        );
+      if (
+        Object.keys(next).length === chapterQuestions.length &&
+        chapterQuestions.length > 0
+      ) {
+        recordQuizScore(activeChapter.id, newCorrect, chapterQuestions.length);
       }
       return next;
     });
   };
 
-  const applyFilter = (
-    nextType: 'all' | QuizQuestion['type'],
-    nextChapter: string,
-    shuffle = isShuffled
-  ) => {
-    setSelectedType(nextType);
-    setSelectedChapter(nextChapter);
-    setIsShuffled(shuffle);
+  const selectChapter = (chapterId: string) => {
+    setSelectedChapterId(chapterId);
+    setResults({});
+    setAttemptKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const resetCurrentChapter = () => {
     setResults({});
     setAttemptKey((k) => k + 1);
   };
 
-  const savedRecord =
-    progress.quizScores[selectedType === 'all' ? selectedChapter : scoreKey];
+  const scrollToQuestion = (qId: string) => {
+    const el = document.getElementById(`quiz-item-${qId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const savedRecord = progress.quizScores[activeChapter.id];
+  const currentChapterIndex = ALL_CHAPTERS.findIndex((c) => c.id === activeChapter.id);
+  const nextChapter =
+    currentChapterIndex >= 0 && currentChapterIndex < ALL_CHAPTERS.length - 1
+      ? ALL_CHAPTERS[currentChapterIndex + 1]
+      : null;
+
+  const getSectionIcon = (groupId: string) => {
+    if (groupId === 'theory') return BookOpen;
+    if (groupId === 'experiment') return FlaskConical;
+    return Calculator;
+  };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Header Banner */}
-      <div className="rounded-3xl border border-slate-200 dark:border-cyan-500/25 bg-gradient-to-br from-white to-blue-50/70 dark:from-[#111A2E] dark:to-[#0D1526] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 dark:bg-cyan-400/10 border border-blue-500/25 dark:border-cyan-400/25 text-xs font-bold text-blue-600 dark:text-cyan-300">
-            <ClipboardCheck className="w-3.5 h-3.5" />
-            <span>NGÂN HÀNG 50 CÂU HỎI LUYỆN TẬP • 5 DẠNG × 10 CÂU</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-            Luyện tập & Kiểm tra Vật Lý 10
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Mỗi dạng bài đều có đủ <strong>10 câu hỏi chuyên sâu</strong> kèm lời giải bản chất, công thức KaTeX và nút mở trực tiếp thí nghiệm mô phỏng tương ứng.
-          </p>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      {/* Page Intro */}
+      <div className="space-y-2">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 dark:bg-cyan-400/10 border border-blue-500/25 dark:border-cyan-400/25 text-xs font-bold text-blue-600 dark:text-cyan-300">
+          <ClipboardCheck className="w-3.5 h-3.5" />
+          <span>HỆ THỐNG BÀI TẬP THEO CHƯƠNG • 7 CHƯƠNG × 10 CÂU HỎI = 70 CÂU</span>
         </div>
-
-        {/* Live Score Card */}
-        <div className="rounded-2xl bg-white dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 p-4 min-w-[230px] space-y-2 shrink-0">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Kết quả bộ đang chọn</span>
-            <Trophy className="w-4 h-4 text-amber-400" />
-          </div>
-          <div className="text-2xl font-mono font-extrabold text-blue-600 dark:text-cyan-400">
-            {correctCount} / {questions.length}
-            <span className="text-xs font-normal text-slate-400 ml-2">
-              (Đã làm {answeredCount})
-            </span>
-          </div>
-          {savedRecord && (
-            <div className="text-[11px] font-mono text-emerald-500">
-              Kỷ lục cao nhất: {savedRecord.bestScore}/{savedRecord.total}
-            </div>
-          )}
-          <div className="grid grid-cols-2 gap-1.5 pt-1">
-            <button
-              onClick={() => applyFilter(selectedType, selectedChapter, isShuffled)}
-              className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-cyan-400"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Làm lại</span>
-            </button>
-            <button
-              onClick={() => applyFilter(selectedType, selectedChapter, true)}
-              className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-blue-600/10 dark:bg-cyan-400/15 text-blue-600 dark:text-cyan-300 hover:bg-cyan-400 hover:text-slate-950 transition-colors"
-            >
-              <Shuffle className="w-3.5 h-3.5" />
-              <span>Trộn đề</span>
-            </button>
-          </div>
-        </div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+          Luyện tập & Kiểm tra Kiến thức Từng Chương
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+          Chọn một chương bên dưới để làm bộ <strong>10 câu hỏi chuyên biệt</strong> của chương đó. Các câu hỏi trong mỗi chương được phân tách rõ ràng thành 3 phần: <strong>Lý thuyết bản chất</strong>, <strong>Hình ảnh & Thí nghiệm</strong>, và <strong>Tính toán vận dụng</strong>.
+        </p>
       </div>
 
-      {/* FILTER 1: BY QUESTION FORMAT (5 TYPES x 10 QUESTIONS) */}
-      <div className="space-y-2.5">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
-          <Layers className="w-3.5 h-3.5" />
-          <span>Chọn dạng bài luyện tập (Mỗi dạng đủ 10 câu hỏi):</span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          {QUIZ_CATEGORIES.map((cat) => {
-            const count = CHAPTER_QUIZ_BANK.filter((q) => {
-              const matchType = cat.id === 'all' || q.type === cat.id;
-              const matchChapter =
-                selectedChapter === 'all' || q.chapterId === selectedChapter;
-              return matchType && matchChapter;
-            }).length;
-            const active = selectedType === cat.id;
+      {/* 7 CHAPTER SELECTOR CARDS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2.5">
+        {ALL_CHAPTERS.map((ch) => {
+          const active = ch.id === activeChapter.id;
+          const count = CHAPTER_QUIZ_BANK.filter((q) => q.chapterId === ch.id).length;
+          const rec = progress.quizScores[ch.id];
 
-            return (
-              <button
-                key={cat.id}
-                onClick={() => applyFilter(cat.id, selectedChapter)}
-                className={`text-left p-3 rounded-2xl border transition-all flex flex-col justify-between gap-1.5 ${
-                  active
-                    ? 'bg-blue-600 text-white border-blue-600 dark:bg-gradient-to-br dark:from-cyan-400 dark:to-blue-500 dark:text-slate-950 dark:border-cyan-300 shadow-cyan-glow'
-                    : 'bg-white dark:bg-[#111A2E] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-cyan-400/50'
-                }`}
-              >
+          return (
+            <button
+              key={ch.id}
+              onClick={() => selectChapter(ch.id)}
+              className={`text-left p-3.5 rounded-2xl border transition-all flex flex-col justify-between gap-2 ${
+                active
+                  ? 'bg-blue-600 text-white border-blue-600 dark:bg-gradient-to-br dark:from-cyan-400 dark:to-blue-500 dark:text-slate-950 dark:border-cyan-300 shadow-cyan-glow'
+                  : 'bg-white dark:bg-[#111A2E] border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-cyan-400/60'
+              }`}
+            >
+              <div className="space-y-1">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-extrabold leading-snug">{cat.label}</span>
                   <span
-                    className={`text-[11px] font-mono font-extrabold px-1.5 py-0.5 rounded-md ${
-                      active
-                        ? 'bg-slate-950/20 text-white dark:text-slate-950'
-                        : 'bg-slate-100 dark:bg-slate-900 text-blue-600 dark:text-cyan-400'
+                    className={`text-[11px] font-mono font-extrabold uppercase ${
+                      active ? 'text-blue-100 dark:text-slate-900' : 'text-blue-600 dark:text-cyan-400'
                     }`}
                   >
-                    {count}
+                    {ch.roman}
+                  </span>
+                  <span
+                    className={`text-[10.5px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                      active
+                        ? 'bg-slate-950/20 text-white dark:text-slate-950'
+                        : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {count} câu
                   </span>
                 </div>
-                <span
-                  className={`text-[10.5px] leading-tight ${
-                    active ? 'text-blue-100 dark:text-slate-900 font-medium' : 'text-slate-400'
-                  }`}
-                >
-                  {cat.shortDesc}
-                </span>
-              </button>
-            );
-          })}
+                <div className="text-xs font-extrabold leading-snug line-clamp-2">
+                  {ch.title}
+                </div>
+              </div>
+
+              <div className="pt-1 border-t border-current/10 flex items-center justify-between text-[10.5px] font-mono">
+                {rec ? (
+                  <span
+                    className={`inline-flex items-center gap-1 font-bold ${
+                      active ? 'text-white dark:text-slate-950' : 'text-emerald-500'
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3 h-3" />
+                    Đạt {rec.bestScore}/{rec.total}
+                  </span>
+                ) : (
+                  <span className={active ? 'opacity-85' : 'text-slate-400'}>Chưa làm</span>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ACTIVE CHAPTER HEADER + 1..10 QUESTION MAP */}
+      <div className="rounded-3xl border border-slate-200 dark:border-cyan-500/30 bg-white dark:bg-[#111A2E] p-5 sm:p-6 space-y-4 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="text-xs font-mono font-extrabold uppercase tracking-wider text-blue-600 dark:text-cyan-400">
+              ĐANG LUYỆN TẬP • {activeChapter.roman.toUpperCase()} ({chapterQuestions.length} CÂU HỎI)
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+              {activeChapter.roman}: {activeChapter.title}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {activeChapter.subtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-[#0B1220] border border-slate-200 dark:border-slate-800 flex items-center gap-3">
+              <Trophy className="w-5 h-5 text-amber-400 shrink-0" />
+              <div>
+                <div className="text-[10.5px] text-slate-500">Điểm chương này</div>
+                <div className="text-lg font-mono font-extrabold text-blue-600 dark:text-cyan-400">
+                  {correctCount} / {chapterQuestions.length}
+                  <span className="text-xs font-normal text-slate-400 ml-1.5">
+                    (Đã trả lời {answeredCount}/{chapterQuestions.length})
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {savedRecord && (
+              <div className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-300">
+                Kỷ lục: {savedRecord.bestScore}/{savedRecord.total}
+              </div>
+            )}
+
+            <button
+              onClick={resetCurrentChapter}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-cyan-400 transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Làm lại chương này</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 1 -> 10 Question Map grouped cleanly by 3 Sections */}
+        <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">
+              Sơ đồ 10 câu:
+            </span>
+            {chapterQuestions.map((q, idx) => {
+              const status = results[q.id];
+              let pillCls =
+                'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-cyan-400';
+              if (status === true) {
+                pillCls =
+                  'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-extrabold';
+              } else if (status === false) {
+                pillCls =
+                  'bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300 font-extrabold';
+              }
+              return (
+                <React.Fragment key={q.id}>
+                  {(idx === 4 || idx === 7) && (
+                    <span className="mx-1 text-slate-300 dark:text-slate-700">|</span>
+                  )}
+                  <button
+                    onClick={() => scrollToQuestion(q.id)}
+                    title={`Đi tới Câu ${idx + 1}: ${q.lessonLabel ?? ''}`}
+                    className={`w-8 h-8 rounded-lg border text-xs font-mono transition-all ${pillCls}`}
+                  >
+                    {idx + 1}
+                  </button>
+                </React.Fragment>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Câu 1–4: Lý thuyết</span>
+            <span>•</span>
+            <span>Câu 5–7: Hình ảnh & Thí nghiệm</span>
+            <span>•</span>
+            <span>Câu 8–10: Tính toán & Vận dụng</span>
+          </div>
         </div>
       </div>
 
-      {/* FILTER 2: BY CHAPTER */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          <Filter className="w-3.5 h-3.5" />
-          <span>Lọc theo Chương học:</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => applyFilter(selectedType, 'all')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-              selectedChapter === 'all'
-                ? 'bg-blue-600 text-white border-blue-600 dark:bg-cyan-400 dark:text-slate-950 dark:border-cyan-400'
-                : 'bg-white dark:bg-[#111A2E] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            Tất cả 7 Chương (
-            {
-              CHAPTER_QUIZ_BANK.filter(
-                (q) => selectedType === 'all' || q.type === selectedType
-              ).length
-            }
-            )
-          </button>
-          {ALL_CHAPTERS.map((ch) => {
-            const count = CHAPTER_QUIZ_BANK.filter(
-              (q) =>
-                q.chapterId === ch.id &&
-                (selectedType === 'all' || q.type === selectedType)
-            ).length;
-            return (
-              <button
-                key={ch.id}
-                onClick={() => applyFilter(selectedType, ch.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  selectedChapter === ch.id
-                    ? 'bg-blue-600 text-white border-blue-600 dark:bg-cyan-400 dark:text-slate-950 dark:border-cyan-400'
-                    : 'bg-white dark:bg-[#111A2E] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-                }`}
-              >
-                {ch.roman}: {ch.title} ({count})
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Completion Banner */}
-      {answeredCount === questions.length && questions.length > 0 && (
+      {/* Completion Banner for Active Chapter */}
+      {answeredCount === chapterQuestions.length && chapterQuestions.length > 0 && (
         <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-base font-extrabold text-emerald-700 dark:text-emerald-300">
-              🎉 Đã hoàn thành bộ luyện tập! Kết quả: {correctCount}/{questions.length} câu đúng (
-              {Math.round((correctCount / questions.length) * 100)}%)
+              🎉 Hoàn thành {activeChapter.roman}: {activeChapter.title}! Đạt {correctCount}/
+              {chapterQuestions.length} câu đúng (
+              {Math.round((correctCount / chapterQuestions.length) * 100)}%)
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-300">
-              Kết quả đã được lưu tự động vào bảng Tiến độ học tập.
+              Điểm số của chương đã được lưu vào bảng Tiến độ học tập.
             </div>
           </div>
-          <button
-            onClick={() => applyFilter(selectedType, selectedChapter, true)}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950"
-          >
-            Trộn đề luyện tập lại
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={resetCurrentChapter}
+              className="px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+            >
+              Làm lại chương này
+            </button>
+            {nextChapter && (
+              <button
+                onClick={() => selectChapter(nextChapter.id)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950"
+              >
+                <span>Sang {nextChapter.roman}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      {/* Question List */}
-      {questions.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-8 text-center space-y-3">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Chương này hiện không có câu hỏi thuộc riêng dạng đang lọc. Hãy chọn <strong>Tất cả 7 Chương</strong> hoặc chuyển sang <strong>Tất cả 5 dạng</strong> để xem đầy đủ!
-          </p>
-          <button
-            onClick={() => applyFilter(selectedType, 'all')}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white dark:bg-cyan-400 dark:text-slate-950"
-          >
-            Xem đủ 10 câu của dạng này trên cả 7 Chương
-          </button>
-        </div>
-      ) : (
-        <div key={`${scoreKey}-${attemptKey}`} className="space-y-4">
-          {questions.map((q, idx) => (
-            <QuestionCard
-              key={q.id}
-              question={q}
-              index={idx}
-              onOpenSimulation={onOpenSimulation}
-              onResult={handleQuestionResult}
-            />
-          ))}
-        </div>
-      )}
+      {/* 3 CLEARLY SEPARATED SECTIONS INSIDE THE SELECTED CHAPTER */}
+      <div key={`${activeChapter.id}-${attemptKey}`} className="space-y-10">
+        {QUIZ_SECTION_GROUPS.map((section) => {
+          const sectionQuestions = chapterQuestions
+            .map((q, globalIdx) => ({ q, globalIdx }))
+            .filter((item) => item.q.sectionGroup === section.id);
+
+          if (sectionQuestions.length === 0) return null;
+          const SectionIcon = getSectionIcon(section.id);
+
+          return (
+            <section key={section.id} className="space-y-4">
+              {/* Distinct Section Header Banner */}
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/90 dark:bg-[#0E1729] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-start sm:items-center gap-3.5">
+                  <div
+                    className={`px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r ${section.badgeColor} shrink-0 flex items-center gap-1.5`}
+                  >
+                    <SectionIcon className="w-3.5 h-3.5" />
+                    <span>{section.roman}</span>
+                  </div>
+                  <div>
+                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+                      {section.title}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {section.subtitle}
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-mono font-bold px-3 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-blue-600 dark:text-cyan-400">
+                  {sectionQuestions.length} câu hỏi
+                </span>
+              </div>
+
+              {/* Questions in this Section */}
+              <div className="space-y-4 pl-0 sm:pl-2">
+                {sectionQuestions.map(({ q, globalIdx }) => (
+                  <div key={q.id} id={`quiz-item-${q.id}`}>
+                    <QuestionCard
+                      question={q}
+                      index={globalIdx}
+                      onOpenSimulation={onOpenSimulation}
+                      onResult={handleQuestionResult}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 };

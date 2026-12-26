@@ -47,17 +47,15 @@ export const CurriculumPage: React.FC<CurriculumPageProps> = ({
   const isCompleted = progress.completedLessons.includes(currentLesson.id);
 
   const lessonPracticeQuestions = useMemo(() => {
-    const base = [...currentLesson.miniQuestions];
-    if (currentLesson.simulationId) {
-      const seen = new Set(base.map((q) => q.id));
-      for (const q of CHAPTER_QUIZ_BANK) {
-        if (q.simulationId === currentLesson.simulationId && !seen.has(q.id)) {
-          base.push(q);
-          seen.add(q.id);
-        }
+    const matched = CHAPTER_QUIZ_BANK.filter((q) => q.lessonId === currentLesson.id);
+    const seen = new Set(matched.map((q) => q.id));
+    for (const mq of currentLesson.miniQuestions) {
+      if (!seen.has(mq.id)) {
+        matched.push(mq);
+        seen.add(mq.id);
       }
     }
-    return base;
+    return matched;
   }, [currentLesson]);
 
   return (

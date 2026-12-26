@@ -1,25 +1,40 @@
 import { QuizQuestion } from '../types/physics';
-import { QUIZ_MCQ_QUESTIONS, QUIZ_NUMERIC_QUESTIONS } from './quizMcqAndNumeric';
-import { QUIZ_VISUAL_QUESTIONS, QUIZ_PREDICTION_QUESTIONS } from './quizVisualAndPrediction';
-import { QUIZ_APPLICATION_QUESTIONS } from './quizApplication';
+import { QUIZ_CHAPTERS_1_TO_3 } from './quizChapters1To3';
+import { QUIZ_CHAPTERS_4_TO_5 } from './quizChapters4To5';
+import { QUIZ_CHAPTERS_6_TO_7 } from './quizChapters6To7';
 
-export const QUIZ_CATEGORIES: {
-  id: 'all' | QuizQuestion['type'];
-  label: string;
-  shortDesc: string;
+export const QUIZ_SECTION_GROUPS: {
+  id: NonNullable<QuizQuestion['sectionGroup']>;
+  roman: string;
+  title: string;
+  subtitle: string;
+  badgeColor: string;
 }[] = [
-  { id: 'all', label: 'Tất cả 5 dạng', shortDesc: 'Tổng hợp toàn bộ 50 câu hỏi' },
-  { id: 'mcq', label: 'Trắc nghiệm 4 đáp án', shortDesc: '10 câu lý thuyết & bản chất' },
-  { id: 'numeric', label: 'Điền kết quả tính toán', shortDesc: '10 câu tính số trực tiếp' },
-  { id: 'visual', label: 'Nhận diện qua hình ảnh', shortDesc: '10 câu phân tích sơ đồ SVG' },
-  { id: 'prediction', label: 'Dự đoán thí nghiệm', shortDesc: '10 câu suy luận hiện tượng' },
-  { id: 'application', label: 'Bài tập vận dụng', shortDesc: '10 bài toán thực tiễn' },
+  {
+    id: 'theory',
+    roman: 'Phần I',
+    title: 'Trắc nghiệm Lý thuyết & Hiểu bản chất',
+    subtitle: 'Kiểm tra khái niệm, định luật, đại lượng vectơ/vô hướng của các bài trong chương (Câu 1 – Câu 4)',
+    badgeColor: 'from-blue-600 to-cyan-500',
+  },
+  {
+    id: 'experiment',
+    roman: 'Phần II',
+    title: 'Phân tích Hình ảnh & Dự đoán Thí nghiệm',
+    subtitle: 'Đọc số liệu dụng cụ, phân tích đồ thị và suy luận kết quả mô phỏng thực nghiệm (Câu 5 – Câu 7)',
+    badgeColor: 'from-emerald-500 to-teal-500',
+  },
+  {
+    id: 'calculation',
+    roman: 'Phần III',
+    title: 'Tính toán & Bài tập Vận dụng Công thức',
+    subtitle: 'Áp dụng công thức chuẩn SI giải quyết bài toán định lượng và tình huống thực tế (Câu 8 – Câu 10)',
+    badgeColor: 'from-amber-500 to-orange-500',
+  },
 ];
 
 export const CHAPTER_QUIZ_BANK: QuizQuestion[] = [
-  ...QUIZ_MCQ_QUESTIONS,
-  ...QUIZ_NUMERIC_QUESTIONS,
-  ...QUIZ_VISUAL_QUESTIONS,
-  ...QUIZ_PREDICTION_QUESTIONS,
-  ...QUIZ_APPLICATION_QUESTIONS,
+  ...QUIZ_CHAPTERS_1_TO_3,
+  ...QUIZ_CHAPTERS_4_TO_5,
+  ...QUIZ_CHAPTERS_6_TO_7,
 ];
