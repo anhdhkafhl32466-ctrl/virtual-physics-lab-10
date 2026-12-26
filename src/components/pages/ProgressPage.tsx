@@ -249,7 +249,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
 
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 space-y-3">
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
-              Danh mục 17 Thí nghiệm (Chạm để mở nhanh)
+              Danh mục {SIMULATION_LESSONS.length} Thí nghiệm (Chạm để mở nhanh)
             </h3>
             <div className="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto pr-1">
               {SIMULATION_LESSONS.map((l) => {

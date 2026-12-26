@@ -170,22 +170,84 @@ export const CHAPTERS_PART_1: ChapterItem[] = [
     accentColor: 'from-blue-600 to-indigo-500',
     iconName: 'Gauge',
     totalLessonsCount: 9,
-    simulationsCount: 5,
+    simulationsCount: 6,
     lessons: [
       {
         id: 'bai-4',
         code: 'Bài 4',
         title: 'Quãng đường và độ dịch chuyển',
         chapterId: 'chuong-2',
-        hasSimulation: false,
+        hasSimulation: true,
+        simulationId: 'bai-4-quang-duong-do-dich-chuyen',
+        generalExperimentDocx:
+          '[Mô phỏng trực quan bổ sung] Khảo sát chuyển động có đổi chiều trên trục tọa độ Ox và chuyển động 2 chiều Đông – Tây – Nam – Bắc để phân biệt trực quan quãng đường s và vectơ độ dịch chuyển d⃗.',
         theory: {
-          phenomenon: 'Một vật đi từ A đến B rồi quay về A có quãng đường khác 0 nhưng vị trí cuối trùng vị trí đầu.',
+          phenomenon:
+            'Một chiếc xe đi từ nhà đến trường cách 3 km rồi quay trở về đúng nhà: đồng hồ công-tơ-mét trên xe tăng thêm 6 km (quãng đường s = 6 km), nhưng vị trí cuối trùng vị trí đầu nên độ dịch chuyển bằng 0!',
           essence:
-            'Quãng đường s là đại lượng vô hướng không âm; độ dịch chuyển d⃗ là đại lượng vectơ nối điểm đầu tới điểm cuối.',
-          sgkNote: 'Bài lý thuyết xây dựng khái niệm — không có mô phỏng thí nghiệm riêng trong tài liệu nguồn.',
+            'Quãng đường đi được (s) là đại lượng vô hướng không âm đo toàn bộ chiều dài vết quỹ đạo mà vật đã đi qua. Độ dịch chuyển (d⃗) là đại lượng vectơ nối thẳng từ vị trí đầu tới vị trí cuối, cho biết cả khoảng cách ngắn nhất lẫn hướng thay đổi vị trí.',
+          idealAssumptions: [
+            'Kích thước của xe rất nhỏ so với quãng đường khảo sát nên coi xe là một chất điểm.',
+          ],
+          quantities: [
+            {
+              symbolLatex: 's',
+              name: 'Quãng đường đi được',
+              unit: 'm',
+              isVector: false,
+              description: 'Luôn không âm (s ≥ 0) và chỉ tăng thêm chứ không bao giờ giảm khi vật tiếp tục chuyển động.',
+            },
+            {
+              symbolLatex: '\\vec{d}',
+              name: 'Vectơ độ dịch chuyển',
+              unit: 'm',
+              isVector: true,
+              description: 'Vectơ nối gốc xuất phát tới vị trí cuối; hình chiếu đại số d = x₂ − x₁ có thể dương, âm hoặc bằng 0.',
+            },
+          ],
+          sgkNote:
+            'Nội dung mở rộng bổ sung: Thí nghiệm mô phỏng trực quan giúp học sinh phân biệt rõ đại lượng vô hướng s và đại lượng vectơ d⃗ (luôn có s ≥ |d⃗|).',
         },
-        formulas: [],
-        miniQuestions: [],
+        formulas: [
+          {
+            id: 'f-b4-disp',
+            chapterId: 'chuong-2',
+            lessonId: 'bai-4',
+            lessonTitle: 'Bài 4: Quãng đường và độ dịch chuyển [Nội dung bổ sung]',
+            title: 'Độ dịch chuyển trên trục thẳng và tổng hợp 2 độ dịch chuyển vuông góc [Nội dung bổ sung]',
+            latex:
+              'd = x_2 - x_1 \\quad ; \\quad |\\vec{d}| = \\sqrt{\\Delta x^2 + \\Delta y^2} \\quad ; \\quad s \\ge |\\vec{d}|',
+            rawDocxText: '[Nội dung bổ sung] d = x₂ − x₁ ; |d⃗| = √(Δx² + Δy²) ; s ≥ |d⃗|',
+            symbols: [
+              { symbolLatex: 'x_1, x_2', meaning: 'Tọa độ vị trí đầu và vị trí cuối trên trục Ox', unit: 'm', isVector: false },
+              { symbolLatex: 'd', meaning: 'Giá trị đại số độ dịch chuyển trên trục Ox', unit: 'm', isVector: true },
+              { symbolLatex: 's', meaning: 'Tổng quãng đường thực tế vật đã đi', unit: 'm', isVector: false },
+              { symbolLatex: '\\Delta x, \\Delta y', meaning: 'Hai độ dịch chuyển thành phần vuông góc (Đông-Tây, Bắc-Nam)', unit: 'm', isVector: true },
+            ],
+            conditions: 'Dấu bằng s = |d⃗| chỉ xảy ra khi vật chuyển động thẳng và không đổi chiều.',
+            relationships: 'Khi vật đổi chiều hoặc đi theo đường gấp khúc/đường cong thì quãng đường s luôn lớn hơn độ lớn độ dịch chuyển |d⃗|.',
+            realWorldExample: 'Bản đồ hàng không hiển thị khoảng cách đường chim bay giữa hai sân bay chính là độ lớn độ dịch chuyển |d⃗|, còn lộ trình đường bộ vòng vèo là quãng đường s.',
+            simulationId: 'bai-4-quang-duong-do-dich-chuyen',
+          },
+        ],
+        miniQuestions: [
+          {
+            id: 'q-b4-1',
+            chapterId: 'chuong-2',
+            lessonId: 'bai-4',
+            lessonLabel: 'Bài 4: Quãng đường và độ dịch chuyển',
+            simulationId: 'bai-4-quang-duong-do-dich-chuyen',
+            type: 'numeric',
+            typeLabel: 'Tính toán 2 chiều',
+            question:
+              'Một học sinh đi bộ 40 m về hướng Đông rồi rẽ vuông góc đi tiếp 30 m về hướng Bắc. Tổng quãng đường đi được là 70 m, còn độ lớn độ dịch chuyển |d⃗| của học sinh đó bằng bao nhiêu mét?',
+            correctNumeric: 50,
+            numericTolerance: 0.1,
+            numericUnit: 'm',
+            explanation: 'Hai chặng Đông và Bắc vuông góc nhau nên |d⃗| = √(40² + 30²) = √(1600 + 900) = 50 m.',
+            relatedFormulaLatex: '|\\vec{d}| = \\sqrt{\\Delta x^2 + \\Delta y^2}',
+          },
+        ],
       },
       {
         id: 'bai-5',

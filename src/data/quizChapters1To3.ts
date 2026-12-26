@@ -222,7 +222,7 @@ export const QUIZ_CHAPTERS_1_TO_3: QuizQuestion[] = [
     lessonId: 'bai-4',
     lessonLabel: 'Bài 4 & 5: Độ dịch chuyển và vận tốc',
     sectionGroup: 'theory',
-    simulationId: 'bai-6-do-toc-do',
+    simulationId: 'bai-4-quang-duong-do-dich-chuyen',
     type: 'mcq',
     typeLabel: 'Trắc nghiệm lý thuyết',
     question:

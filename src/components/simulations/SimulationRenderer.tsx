@@ -1,6 +1,7 @@
 import React from 'react';
 import { SimulationId } from '../../types/physics';
 import { Ch1MeasurementSim } from './Ch1MeasurementSim';
+import { SimBai4QuangDuongDoDichChuyen } from './Ch2DistanceDisplacementSim';
 import { SimBai6DoTocDo, SimBai9BienDoiDeu } from './Ch2SpeedAndAccelSims';
 import {
   SimBai10RoiTuDo,
@@ -27,6 +28,8 @@ export const SimulationRenderer: React.FC<{ simulationId: SimulationId }> = ({
   switch (simulationId) {
     case 'bai-3-sai-so':
       return <Ch1MeasurementSim />;
+    case 'bai-4-quang-duong-do-dich-chuyen':
+      return <SimBai4QuangDuongDoDichChuyen />;
     case 'bai-6-do-toc-do':
       return <SimBai6DoTocDo />;
     case 'bai-9-bien-doi-deu':

@@ -8,6 +8,7 @@ export type NavTab =
 
 export type SimulationId =
   | 'bai-3-sai-so'
+  | 'bai-4-quang-duong-do-dich-chuyen'
   | 'bai-6-do-toc-do'
   | 'bai-9-bien-doi-deu'
   | 'bai-10-roi-tu-do'

@@ -139,7 +139,7 @@ export const HeroLabArtwork: React.FC = () => {
             g = 9.80 m/s²  |  SI
           </text>
           <text x="14" y="59" fill="#94A3B8" fontSize="10" fontFamily="JetBrains Mono">
-            17 Mô phỏng • 7 Chương
+            18 Mô phỏng • 7 Chương
           </text>
         </g>
       </svg>
